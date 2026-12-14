@@ -1,0 +1,4 @@
+# Mantém quebras de linha LF em todos os textos (o site grava o JSON com LF; evita diffs falsos no Windows).
+* text=auto eol=lf
+*.woff2 binary
+*.png binary

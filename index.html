@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de prompts · BRQ</title>
+  <meta name="description" content="Prompts da BRQ para skills, documentos, apresentações, engenharia, arquitetura, squads e pré-venda.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="assets/brand/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Aspekta-450.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/GeistMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/brq-tokens.css">
+  <link rel="stylesheet" href="assets/css/brq-components.css">
+  <link rel="stylesheet" href="assets/css/catalog.css">
+  <script src="assets/js/config.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body class="brq-root">
+  <a class="skip" href="#busca">Ir para a busca</a>
+
+  <!-- Barra do modo editor: só aparece para quem entrou com token de escrita no repositório -->
+  <div class="editor-bar" id="editor-bar" hidden>
+    <div class="wrap editor-bar__inner">
+      <div class="editor-bar__status brq-mono brq-mono--sm">
+        <span class="editor-bar__dot" aria-hidden="true"></span>
+        <span>Modo editor</span>
+        <span id="editor-who"></span>
+      </div>
+      <button class="brq-btn brq-btn--on-ink" type="button" id="btn-new">+ Novo prompt</button>
+      <button class="brq-btn brq-btn--ghost-ink" type="button" id="btn-logout">Sair</button>
+    </div>
+  </div>
+
+  <header class="hero brq-root--ink">
+    <div class="wrap">
+      <div class="brq-frame__bar brq-frame__bar--top">
+        <span>Catálogo de prompts</span>
+        <img class="hero__logo" src="assets/brand/brq-logo-white.png" alt="BRQ" width="39" height="22">
+        <span id="hero-version">&nbsp;</span>
+      </div>
+      <div class="hero__body">
+        <div>
+          <p class="brq-mono hero__eyebrow">Skills · Documentos · Engenharia · Pré-venda</p>
+          <h1 class="hero__title">Prompts para construir o que importa.</h1>
+          <p class="brq-body brq-body--lg hero__lede">Os prompts que usamos na BRQ, prontos para o Claude. Escolha um, preencha as variáveis e copie.</p>
+        </div>
+        <svg class="hero__art" viewBox="40 70 280 280" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M 60 240 L 120 210 L 180 240 L 120 270 Z"/>
+          <path d="M 60 240 L 60 300 L 120 330 L 120 270 Z"/>
+          <path d="M 120 270 L 120 330 L 180 300 L 180 240 Z"/>
+          <path d="M 180 240 L 240 210 L 300 240 L 240 270 Z"/>
+          <path d="M 180 240 L 180 300 L 240 330 L 240 270 Z"/>
+          <path d="M 240 270 L 240 330 L 300 300 L 300 240 Z"/>
+          <path d="M 120 180 L 180 150 L 240 180 L 180 210 Z"/>
+          <path d="M 120 180 L 120 240 L 180 270 L 180 210 Z"/>
+          <path d="M 180 210 L 180 270 L 240 240 L 240 180 Z"/>
+          <path d="M 150 120 L 210 90 L 270 120 L 210 150 Z"/>
+          <path d="M 150 120 L 150 180 L 210 210 L 210 150 Z"/>
+          <path d="M 210 150 L 210 210 L 270 180 L 270 120 Z"/>
+        </svg>
+      </div>
+      <div class="hero__metrics">
+        <div class="brq-metric"><span class="brq-metric__n" id="m-prompts">–</span><span class="brq-metric__l">Prompts</span></div>
+        <div class="brq-metric"><span class="brq-metric__n" id="m-cats">–</span><span class="brq-metric__l">Categorias</span></div>
+        <div class="brq-metric"><span class="brq-metric__n" id="m-version">–</span><span class="brq-metric__l">Versão do catálogo</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="toolbar" aria-label="Busca e filtros">
+      <div class="toolbar__row">
+        <div class="brq-field search">
+          <label for="busca">Buscar prompts</label>
+          <input id="busca" type="search" placeholder="Título, assunto, skill, tag…" autocomplete="off">
+          <span class="search__kbd" aria-hidden="true">/</span>
+        </div>
+        <p class="brq-mono toolbar__count" id="count" aria-live="polite"></p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria"></div>
+    </section>
+
+    <p class="loading brq-mono" id="loading">Carregando prompts…</p>
+    <section class="grid" id="lista" aria-label="Prompts"></section>
+    <div class="empty" id="empty" hidden>
+      <p class="brq-subtitle brq-subtitle--sm" id="empty-text">Nenhum prompt encontrado.</p>
+      <button class="brq-btn brq-btn--outline" type="button" id="btn-clear">Limpar busca</button>
+    </div>
+  </main>
+
+  <footer class="wrap site-foot">
+    <div class="brq-frame__bar brq-frame__bar--bottom">
+      <span>© BRQ <span id="year">2026</span> · Building what matters</span>
+      <img class="site-foot__logo" src="assets/brand/brq-logo-black.png" alt="" width="32" height="18">
+      <span class="site-foot__links">
+        <a id="link-history" href="#" target="_blank" rel="noopener" hidden>Histórico de versões ↗</a>
+        <button class="linklike" type="button" id="btn-login">Área do editor</button>
+      </span>
+    </div>
+    <p class="site-foot__note" id="foot-note">Leitura pública. Edição restrita ao mantenedor; cada alteração vira um commit no GitHub.</p>
+  </footer>
+
+  <!-- Painel de detalhe do prompt -->
+  <dialog class="panel" id="detail" aria-labelledby="d-title">
+    <div class="panel__inner">
+      <div class="panel__bar">
+        <div class="panel__bar-left">
+          <span class="brq-tag brq-tag--sm" id="d-cat"></span>
+          <span class="brq-mono brq-mono--sm" id="d-id"></span>
+        </div>
+        <button class="brq-btn brq-btn--outline panel__close" type="button" data-close>Fechar ✕</button>
+      </div>
+
+      <div class="panel__section">
+        <h2 class="brq-h1 panel__title" id="d-title" tabindex="-1" autofocus></h2>
+        <p class="brq-body panel__summary" id="d-summary"></p>
+        <dl class="meta-row" id="d-meta"></dl>
+        <div class="tags" id="d-tags"></div>
+      </div>
+
+      <div class="panel__section" id="d-vars-section">
+        <p class="brq-mono brq-mono--sm panel__label"><span>Preencha as variáveis</span><button class="linklike brq-mono brq-mono--sm" type="button" id="d-reset">Limpar</button></p>
+        <form class="vars" id="d-vars" autocomplete="off"></form>
+      </div>
+
+      <div class="panel__section">
+        <p class="brq-mono brq-mono--sm panel__label"><span>Prompt</span><span id="d-pending"></span></p>
+        <pre class="prompt-box" id="d-prompt" tabindex="0" aria-label="Texto do prompt"></pre>
+      </div>
+
+      <div class="actions">
+        <button class="brq-btn" type="button" id="d-copy">Copiar prompt</button>
+        <a class="brq-btn brq-btn--outline" id="d-claude" href="#" target="_blank" rel="noopener">Abrir no Claude <span class="brq-btn__arrow">→</span></a>
+        <button class="brq-btn brq-btn--link" type="button" id="d-link">Copiar link</button>
+        <span class="actions__sep"></span>
+        <a class="brq-btn brq-btn--link" id="d-history" href="#" target="_blank" rel="noopener" hidden>Histórico ↗</a>
+      </div>
+
+      <div class="actions" id="d-editor-actions" hidden>
+        <button class="brq-btn brq-btn--outline" type="button" id="d-edit">Editar</button>
+        <button class="brq-btn brq-btn--outline" type="button" id="d-duplicate">Duplicar</button>
+        <button class="brq-btn btn-danger" type="button" id="d-delete">Excluir</button>
+      </div>
+      <div class="confirm" id="d-confirm" hidden>
+        <p>Excluir este prompt? A versão anterior continua no histórico do GitHub.</p>
+        <button class="brq-btn btn-danger" type="button" id="d-confirm-yes">Sim, excluir</button>
+        <button class="brq-btn brq-btn--outline" type="button" id="d-confirm-no">Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Entrada do editor -->
+  <dialog class="modal" id="login" aria-labelledby="l-title">
+    <form class="panel__inner" id="login-form" method="dialog">
+      <div class="panel__bar">
+        <span class="brq-mono brq-mono--sm panel__bar-left">Área do editor</span>
+        <button class="brq-btn brq-btn--outline panel__close" type="button" data-close>Fechar ✕</button>
+      </div>
+      <h2 class="brq-h2" id="l-title">Entrar para editar</h2>
+      <p class="note">Só quem tem permissão de escrita no repositório consegue salvar. As alterações são gravadas em <code>data/prompts.json</code> como commits.</p>
+      <ol class="steps">
+        <li>No GitHub, crie um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>.</li>
+        <li>Em <em>Repository access</em>, escolha só este repositório: <code id="l-repo">—</code>.</li>
+        <li>Em <em>Permissions</em>, dê <code>Contents: Read and write</code>. Nada mais.</li>
+        <li>Defina uma validade curta (ex.: 90 dias) e cole o token abaixo.</li>
+      </ol>
+      <div class="brq-field">
+        <label for="l-token">Token do GitHub</label>
+        <input id="l-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
+      </div>
+      <label class="check"><input type="checkbox" id="l-remember"> Lembrar neste navegador</label>
+      <p class="note">O token fica só no seu navegador e é enviado apenas para a API do GitHub. Sem "lembrar", ele some ao fechar a aba.</p>
+      <p class="form-error" id="l-error" hidden></p>
+      <div class="actions">
+        <button class="brq-btn" type="submit" id="l-submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edição de prompt -->
+  <dialog class="panel" id="edit" aria-labelledby="e-title">
+    <form class="panel__inner" id="edit-form" novalidate>
+      <div class="panel__bar">
+        <span class="brq-mono brq-mono--sm panel__bar-left" id="e-mode">Novo prompt</span>
+        <button class="brq-btn brq-btn--outline panel__close" type="button" data-close>Cancelar ✕</button>
+      </div>
+      <h2 class="brq-h2" id="e-title">Novo prompt</h2>
+
+      <div class="form-grid">
+        <div class="brq-field brq-field--wide">
+          <label for="e-f-title">Título</label>
+          <input id="e-f-title" type="text" required maxlength="120">
+        </div>
+        <div class="brq-field">
+          <label for="e-f-id">Identificador (link)</label>
+          <input id="e-f-id" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" spellcheck="false">
+        </div>
+        <div class="brq-field">
+          <label for="e-f-cat">Categoria</label>
+          <select id="e-f-cat" required></select>
+        </div>
+        <div class="brq-field" id="e-newcat-name-f" hidden>
+          <label for="e-f-newcat">Nome da nova categoria</label>
+          <input id="e-f-newcat" type="text" maxlength="60">
+        </div>
+        <div class="brq-field" id="e-newcat-accent-f" hidden>
+          <label for="e-f-accent">Cor da tag</label>
+          <select id="e-f-accent">
+            <option value="roxo">Roxo · Tech / GenAI</option>
+            <option value="verde">Verde · Squads / Studio</option>
+            <option value="laranja">Laranja · Dados & Engenharia</option>
+            <option value="azul">Azul · Cloud / Salesforce</option>
+            <option value="ink">Preto · Neutro</option>
+          </select>
+        </div>
+        <div class="brq-field brq-field--wide">
+          <label for="e-f-summary">Resumo (uma frase)</label>
+          <textarea id="e-f-summary" rows="2" required maxlength="280"></textarea>
+        </div>
+        <div class="brq-field">
+          <label for="e-f-tags">Tags (separadas por vírgula)</label>
+          <input id="e-f-tags" type="text">
+        </div>
+        <div class="brq-field">
+          <label for="e-f-skill">Skill acionada (opcional)</label>
+          <input id="e-f-skill" type="text" spellcheck="false" placeholder="ex.: brq-software-xray">
+        </div>
+        <div class="brq-field brq-field--wide">
+          <label for="e-f-prompt">Texto do prompt</label>
+          <textarea id="e-f-prompt" class="mono-input" required spellcheck="false"></textarea>
+          <p class="field-help">Use <code>{{nome_da_variavel}}</code> (letras, números e _) para o que deve ser preenchido.</p>
+        </div>
+      </div>
+
+      <div class="panel__section">
+        <p class="brq-mono brq-mono--sm panel__label"><span>Variáveis encontradas no texto</span><span id="e-var-count"></span></p>
+        <div class="var-editor" id="e-vars"></div>
+      </div>
+
+      <div class="brq-field">
+        <label for="e-f-msg">Mensagem do commit</label>
+        <input id="e-f-msg" type="text" maxlength="200">
+      </div>
+      <p class="form-error" id="e-error" hidden></p>
+      <div class="actions">
+        <button class="brq-btn" type="submit" id="e-submit">Salvar no GitHub</button>
+        <button class="brq-btn brq-btn--outline" type="button" data-close>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

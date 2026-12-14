@@ -1,0 +1,921 @@
+{
+  "$schema": "./prompts.schema.json",
+  "version": 1,
+  "updatedAt": "2026-12-14",
+  "categories": [
+    {
+      "id": "skills",
+      "name": "Skills BRQ",
+      "accent": "roxo",
+      "description": "Prompts que acionam as skills da BRQ no Claude e trabalham com o que elas produzem."
+    },
+    {
+      "id": "documentos",
+      "name": "Documentos",
+      "accent": "ink",
+      "description": "Propostas, atas, relatórios e outros textos para clientes e liderança."
+    },
+    {
+      "id": "apresentacoes",
+      "name": "Apresentações",
+      "accent": "ink",
+      "description": "Roteiro e conteúdo de decks no padrão visual da BRQ."
+    },
+    {
+      "id": "engenharia",
+      "name": "Engenharia & Dados",
+      "accent": "laranja",
+      "description": "Código, testes, APIs, SQL e análise de dados."
+    },
+    {
+      "id": "arquitetura",
+      "name": "Arquitetura & Cloud",
+      "accent": "azul",
+      "description": "Decisões de arquitetura, diagramas, migração e custo de nuvem."
+    },
+    {
+      "id": "squads",
+      "name": "Squads & Gestão",
+      "accent": "verde",
+      "description": "Backlog, rituais, OKRs e planejamento de projetos."
+    },
+    {
+      "id": "comercial",
+      "name": "Comercial & Pré-venda",
+      "accent": "ink",
+      "description": "RFPs, preparação de reuniões e comunicação com clientes."
+    }
+  ],
+  "prompts": [
+    {
+      "id": "xray-repositorio-git",
+      "title": "Raio-X de um repositório Git",
+      "category": "skills",
+      "summary": "Aciona a skill BRQ Software X-Ray para clonar um repositório e gerar a base de conhecimento completa do sistema.",
+      "tags": [
+        "x-ray",
+        "auditoria",
+        "due diligence",
+        "base de conhecimento"
+      ],
+      "skill": "brq-software-xray",
+      "prompt": "Use a skill brq-software-xray para fazer o raio-x completo do sistema {{nome_do_sistema}}.\n\nRepositório: {{url_do_repositorio}}\nBranch ou commit de referência: {{branch}}\nObjetivo da análise: {{objetivo}}\n\nComo conduzir:\n- Clone com histórico completo em ~/xray-workspace/ (sem credenciais na URL) e gere a base em xray-{{nome_do_sistema}}, ao lado do código.\n- Não altere nenhum arquivo do projeto.\n- Siga o contrato da base à risca: frontmatter em todos os arquivos, evidência arquivo:linha em cada fato, inferências marcadas com \"Provável:\", segredos e dados pessoais mascarados.\n- Dê mais profundidade ao núcleo do negócio: {{modulos_prioritarios}}.\n- Se o projeto passar de ~300 arquivos de código, divida por módulo e use subagentes em paralelo.\n\nAo terminar, me diga em poucas linhas: caminho da base, cobertura final, módulos, contagem de RN, ENT e API, achados de segurança por severidade e as principais lacunas.",
+      "variables": {
+        "nome_do_sistema": {
+          "hint": "Ex.: px-operations"
+        },
+        "url_do_repositorio": {
+          "hint": "Ex.: https://github.com/empresa/px-operations.git"
+        },
+        "branch": {
+          "hint": "Ex.: main"
+        },
+        "objetivo": {
+          "hint": "Ex.: due diligence para aquisição; assimilação pela squad BRQ"
+        },
+        "modulos_prioritarios": {
+          "hint": "Ex.: faturamento e cadastro de clientes"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "xray-pasta-legado",
+      "title": "Raio-X de sistema legado em pasta local",
+      "category": "skills",
+      "summary": "Mapeia um sistema legado (COBOL, Delphi, VB6, PL/SQL…) a partir de uma pasta, confrontando código e documentos.",
+      "tags": [
+        "x-ray",
+        "legado",
+        "modernização"
+      ],
+      "skill": "brq-software-xray",
+      "prompt": "Use a skill brq-software-xray para mapear o sistema legado que está em {{caminho_da_pasta}}.\n\nO que já sei:\n- Tecnologias prováveis: {{tecnologias}}\n- O que o sistema faz: {{descricao_curta}}\n- Documentos relevantes fora do código: {{documentos_extras}}\n\nCuidados com legado:\n- Antes de analisar, abra no guia de tecnologias da skill a seção de cada tecnologia encontrada (onde ficam entradas, regras, dados e configuração).\n- Procure regras de negócio também em telas, procedures, triggers, JCL e rotinas batch e em tabelas de parâmetro, não só no código da aplicação.\n- Arquivos fora de UTF-8 (EBCDIC, Windows-1252) devem ser lidos corretamente ou registrados como lacuna.\n- Confronte o que os documentos afirmam com o que o código faz e registre as divergências.\n\nNão altere nada na pasta. Ao final, resuma cobertura, módulos, regras encontradas e lacunas.",
+      "variables": {
+        "caminho_da_pasta": {
+          "hint": "Ex.: C:\\Users\\voce\\xray-workspace\\sistema-legado"
+        },
+        "tecnologias": {
+          "hint": "Ex.: COBOL, CICS, DB2, JCL"
+        },
+        "descricao_curta": {
+          "hint": "Ex.: cálculo e emissão de apólices"
+        },
+        "documentos_extras": {
+          "hint": "Ex.: manuais em PDF na pasta docs; ou 'nenhum'"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "xray-consultar-base",
+      "title": "Perguntar à base do Raio-X",
+      "category": "skills",
+      "summary": "Responde perguntas técnicas sobre um sistema usando só a base de conhecimento do Raio-X, sem acesso ao código.",
+      "tags": [
+        "x-ray",
+        "consulta",
+        "base de conhecimento"
+      ],
+      "skill": "brq-software-xray",
+      "prompt": "Responda à pergunta abaixo sobre o sistema {{nome_do_sistema}} usando apenas a base de conhecimento gerada pelo BRQ Software X-Ray em {{caminho_da_base}}. Você não tem acesso ao código.\n\nComece por 00-LEIA-PRIMEIRO.md para entender a organização da base e abra só os arquivos necessários.\n\nPergunta: {{pergunta}}\n\nRegras da resposta:\n- Cite a fonte de cada afirmação: arquivo da base, ID (RN-, ENT-, API-, MOD-, LAC-…) e a evidência arquivo:linha registrada, quando houver.\n- Separe o que é fato registrado do que é inferência sua.\n- Se a base não tiver a informação, diga \"não consta na base\" e indique qual arquivo ou lacuna deveria cobri-la. Não complete com suposições.\n- Responda em português, de forma direta, em no máximo {{tamanho}}.",
+      "variables": {
+        "caminho_da_base": {
+          "hint": "Ex.: ~/xray-workspace/xray-px-operations"
+        },
+        "pergunta": {
+          "hint": "Ex.: Como é calculado o desconto por fidelidade?",
+          "multiline": true
+        },
+        "tamanho": {
+          "hint": "Ex.: 15 linhas"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "xray-parecer-due-diligence",
+      "title": "Parecer técnico de due diligence",
+      "category": "skills",
+      "summary": "Transforma a base do Raio-X em um parecer executivo para M&A ou contratação, com riscos e custo de assimilação.",
+      "tags": [
+        "x-ray",
+        "due diligence",
+        "M&A",
+        "parecer"
+      ],
+      "skill": "brq-software-xray",
+      "prompt": "Atue como arquiteto sênior da BRQ responsável por um parecer técnico de due diligence.\n\nBase de conhecimento (BRQ Software X-Ray): {{caminho_da_base}}\nContexto do negócio: {{contexto}}\nQuem vai ler: {{publico}}\n\nMonte o parecer com:\n1. Resumo executivo em até 10 linhas, com a recomendação (seguir, seguir com condições, não seguir) e as 3 razões principais.\n2. Retrato do sistema: propósito, tamanho, stack, arquitetura e maturidade.\n3. Riscos classificados (alto, médio, baixo) em segurança, qualidade, dependências e licenças, concentração de conhecimento e operação. Para cada risco: evidência na base (arquivo e ID), impacto e mitigação.\n4. Custo de assimilação: esforço estimado para uma squad assumir o sistema, com premissas explícitas.\n5. Condições ou ajustes recomendados antes da decisão.\n6. Lacunas da análise que podem mudar a conclusão.\n\nUse só o que está na base e marque o que for inferência. Português, tom executivo, sem jargão desnecessário.",
+      "variables": {
+        "caminho_da_base": {
+          "hint": "Ex.: ~/xray-workspace/xray-next-fleet"
+        },
+        "contexto": {
+          "hint": "Ex.: aquisição da empresa X; absorção do sistema pela BRQ; renovação de contrato"
+        },
+        "publico": {
+          "hint": "Ex.: diretoria de M&A e CTO"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "xray-plano-modernizacao",
+      "title": "Plano de modernização a partir do Raio-X",
+      "category": "skills",
+      "summary": "Propõe a estratégia de modernização por módulo (manter, rehost, refactor, rewrite…) com base nos fatos do Raio-X.",
+      "tags": [
+        "x-ray",
+        "modernização",
+        "roadmap",
+        "legado"
+      ],
+      "skill": "brq-software-xray",
+      "prompt": "Com base na base de conhecimento do BRQ Software X-Ray em {{caminho_da_base}}, proponha um plano de modernização para {{nome_do_sistema}}.\n\nObjetivo de negócio da modernização: {{objetivo}}\nRestrições: {{restricoes}}\n\nEntregue:\n1. Diagnóstico em tabela por módulo: valor para o negócio, saúde técnica, risco e acoplamento, citando os IDs da base.\n2. Estratégia por módulo (manter, rehost, replatform, refactor, rewrite, aposentar) com justificativa.\n3. Arquitetura alvo em alto nível, com um diagrama Mermaid.\n4. Roadmap em ondas: escopo, dependências, critérios de saída e riscos de cada onda.\n5. Como preservar as regras de negócio (RN) na migração: testes de caracterização, paridade e validação com o negócio.\n6. Primeiros 90 dias: o que a squad faz em cada mês.\n\nDeixe explícitas as premissas e o que precisa ser confirmado com o cliente.",
+      "variables": {
+        "caminho_da_base": {
+          "hint": "Ex.: ~/xray-workspace/xray-sistema-legado"
+        },
+        "objetivo": {
+          "hint": "Ex.: reduzir o tempo de lançamento de produtos de 3 meses para 2 semanas"
+        },
+        "restricoes": {
+          "hint": "Prazo, orçamento, janela de parada, stack alvo, nuvem",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "onedrive-organizar-para",
+      "title": "Organizar o OneDrive no método PARA",
+      "category": "skills",
+      "summary": "Aciona a skill organizar-onedrive-para para encaixar o que é novo na estrutura Projetos, Áreas, Recursos e Arquivo.",
+      "tags": [
+        "produtividade",
+        "PARA",
+        "OneDrive",
+        "Obsidian"
+      ],
+      "skill": "organizar-onedrive-para",
+      "prompt": "Use a skill organizar-onedrive-para para organizar a minha pasta OneDrive - BRQ.\n\nNovidades desde a última organização:\n- Projetos novos: {{projetos_novos}}\n- Projetos que terminaram (vão para 4 - Arquivo): {{projetos_encerrados}}\n\nRegras desta rodada:\n- Rode primeiro em simulação e me mostre o plano antes de mover qualquer coisa.\n- Em dúvida, deixe em 0 - Inbox e me pergunte no relatório.\n- Liste instaladores, backups e duplicados com tamanho como candidatos a limpeza, sem apagar nada.",
+      "variables": {
+        "projetos_novos": {
+          "hint": "Ex.: Porto - Squad Sinistros; ou 'nenhum'"
+        },
+        "projetos_encerrados": {
+          "hint": "Ex.: Next Fleet - Assessment M&A; ou 'nenhum'"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "criar-skill",
+      "title": "Criar uma nova skill",
+      "category": "skills",
+      "summary": "Transforma um processo que você repete em uma skill (SKILL.md) para o Claude executar sempre do mesmo jeito.",
+      "tags": [
+        "skill",
+        "automação",
+        "SKILL.md"
+      ],
+      "prompt": "Quero transformar um processo que repito no trabalho em uma skill do Claude.\n\nNome da skill: {{nome_da_skill}}\nO processo: {{descricao_do_processo}}\nQuando ela deve ser usada (frases que eu costumo dizer): {{gatilhos}}\nEntradas que eu forneço: {{entradas}}\nO que ela deve entregar: {{saida_esperada}}\n\nEscreva o SKILL.md com:\n- Frontmatter com name e description. A description diz em uma frase quando usar a skill e inclui os gatilhos.\n- Passo a passo numerado, no imperativo, com os pontos de decisão explícitos.\n- Regras inegociáveis (o que nunca fazer) e o formato exato da entrega.\n- Um exemplo curto de uso.\n\nAntes de escrever, faça no máximo 3 perguntas sobre o que estiver ambíguo. Se a skill precisar de scripts ou arquivos de referência, proponha a estrutura de pastas e escreva esses arquivos também.",
+      "variables": {
+        "nome_da_skill": {
+          "hint": "kebab-case, ex.: status-report-semanal"
+        },
+        "descricao_do_processo": {
+          "hint": "Descreva como você faz hoje, passo a passo",
+          "multiline": true
+        },
+        "gatilhos": {
+          "hint": "Ex.: 'faz o status da semana', 'monta o report'"
+        },
+        "entradas": {
+          "hint": "Ex.: anotações soltas e o link do board"
+        },
+        "saida_esperada": {
+          "hint": "Ex.: documento de uma página com farol e riscos"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "revisar-skill",
+      "title": "Revisar e melhorar uma skill",
+      "category": "skills",
+      "summary": "Analisa uma skill existente e propõe ajustes para que ela dispare na hora certa e entregue sempre o mesmo resultado.",
+      "tags": [
+        "skill",
+        "revisão",
+        "SKILL.md"
+      ],
+      "prompt": "Revise a skill {{nome_da_skill}} (SKILL.md abaixo) e proponha melhorias.\n\nProblema que observei: {{problema_observado}}\n\nAvalie:\n1. A description: faz a skill disparar nos casos certos e só neles?\n2. O passo a passo: está ordenado, sem ambiguidade, com as decisões explícitas?\n3. Regras e limites: falta alguma proteção (dados, arquivos, ações irreversíveis)?\n4. Formato da entrega: dá para verificar se ficou certo?\n5. Tamanho: o que pode sair ou ir para um arquivo de referência?\n\nDevolva a lista de mudanças com o motivo de cada uma e, depois, o SKILL.md completo revisado.\n\nSKILL.md atual:\n{{conteudo_do_skill_md}}",
+      "variables": {
+        "problema_observado": {
+          "hint": "Ex.: ela não dispara quando peço 'raio-x'; ou entrega formatos diferentes",
+          "multiline": true
+        },
+        "conteudo_do_skill_md": {
+          "label": "Conteúdo do SKILL.md",
+          "hint": "Cole o SKILL.md inteiro",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "proposta-tecnica",
+      "title": "Proposta técnica e comercial",
+      "category": "documentos",
+      "summary": "Monta a proposta da BRQ a partir do briefing: entendimento, solução, squad, cronograma e premissas.",
+      "tags": [
+        "proposta",
+        "pré-venda",
+        "cliente"
+      ],
+      "prompt": "Atue como líder de pré-venda da BRQ Digital Solutions e escreva uma proposta técnica para o cliente {{cliente}}.\n\nBriefing da oportunidade:\n{{briefing}}\n\nOferta BRQ envolvida: {{oferta}}\nPrazo desejado pelo cliente: {{prazo}}\n\nEstrutura da proposta:\n1. Entendimento do desafio, com as palavras do cliente e o impacto no negócio.\n2. Objetivos e indicadores de sucesso mensuráveis.\n3. Solução proposta: abordagem, arquitetura em alto nível e o que fica fora do escopo.\n4. Modelo de trabalho: composição da squad (papéis e dedicação), rituais e governança.\n5. Cronograma em fases, com entregáveis e marcos.\n6. Premissas, dependências do cliente e riscos com mitigação.\n7. Por que a BRQ: experiência relevante (deixe [CASE] onde devo inserir cases reais).\n8. Próximos passos.\n\nTom consultivo e direto, sem promessas que não possam ser medidas. Não invente números, clientes ou cases: marque com [A CONFIRMAR] o que eu preciso completar.",
+      "variables": {
+        "briefing": {
+          "hint": "Cole o e-mail, a ata ou as anotações da oportunidade",
+          "multiline": true
+        },
+        "oferta": {
+          "hint": "Ex.: squad ágil, modernização de legado, dados e IA, cloud, Salesforce"
+        },
+        "prazo": {
+          "hint": "Ex.: MVP em 4 meses"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "ata-reuniao",
+      "title": "Ata de reunião a partir da transcrição",
+      "category": "documentos",
+      "summary": "Converte a transcrição do Teams em ata objetiva, com decisões, ações, responsáveis e prazos.",
+      "tags": [
+        "ata",
+        "reunião",
+        "Teams",
+        "transcrição"
+      ],
+      "prompt": "A seguir está a transcrição da reunião \"{{titulo_da_reuniao}}\" de {{data}}, com {{participantes}}.\n\nEscreva a ata em português com:\n1. Contexto em 2 linhas.\n2. Decisões tomadas, uma por linha, com quem decidiu.\n3. Ações em tabela: ação, responsável, prazo e status. Se o prazo não foi dito, escreva \"a definir\".\n4. Pontos em aberto e riscos levantados.\n5. Próxima reunião, se combinada.\n\nRegistre só o que foi dito, sem interpretar intenções. Ignore conversa paralela. Se algo ficou ambíguo na fala, marque com [CONFIRMAR].\n\nTranscrição:\n{{transcricao}}",
+      "variables": {
+        "data": {
+          "hint": "Ex.: 14/12/2026"
+        },
+        "participantes": {
+          "hint": "Ex.: Camilo (BRQ), Ana e Marcos (cliente)"
+        },
+        "transcricao": {
+          "hint": "Cole a transcrição do Teams",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "status-report-semanal",
+      "title": "Status report executivo semanal",
+      "category": "documentos",
+      "summary": "Resume a semana do projeto em um status report com farol, riscos e decisões pendentes.",
+      "tags": [
+        "status report",
+        "gestão",
+        "executivo"
+      ],
+      "prompt": "Escreva o status report semanal do projeto {{projeto}} para {{publico}}.\n\nPeríodo: {{periodo}}\nAnotações da semana (podem estar desorganizadas):\n{{anotacoes}}\n\nFormato:\n- Farol geral (verde, amarelo ou vermelho) com uma frase de justificativa, e faróis para escopo, prazo, custo e qualidade.\n- Destaques da semana: até 5 bullets, em linguagem de resultado, não de atividade.\n- Próximos passos com responsável e data.\n- Riscos e impedimentos: o que é, impacto, ação e de quem depende.\n- Decisões que precisamos do cliente ou da liderança, com prazo.\n\nMáximo de uma página. Direto, sem adjetivos, com números sempre que houver.",
+      "variables": {
+        "publico": {
+          "hint": "Ex.: sponsor do cliente e diretoria BRQ"
+        },
+        "periodo": {
+          "hint": "Ex.: 07 a 11/12/2026"
+        },
+        "anotacoes": {
+          "hint": "Cole suas anotações, o board ou as mensagens da semana",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "case-one-pager",
+      "title": "Case de sucesso (one-pager)",
+      "category": "documentos",
+      "summary": "Escreve um case BRQ em desafio, solução e resultados, com três métricas de destaque.",
+      "tags": [
+        "case",
+        "marketing",
+        "resultados"
+      ],
+      "prompt": "Escreva um case de sucesso da BRQ em uma página.\n\nCliente: {{cliente}}\nCategoria BRQ: {{categoria}}\nO que foi feito: {{descricao_do_projeto}}\nResultados medidos: {{resultados}}\n\nEstrutura:\n- Título em sentence case, até 8 palavras, focado no resultado.\n- Desafio, em 3 a 4 linhas.\n- Solução, em 4 a 6 linhas: o que a BRQ fez e como.\n- Três métricas de destaque, cada uma com número grande e rótulo curto (ex.: \"−38% | custo de nuvem\").\n- Depoimento: deixe [DEPOIMENTO] para eu preencher, não invente.\n- Tecnologias usadas.\n\nUse só os resultados que eu informei. Tom confiante e sóbrio, no estilo editorial da BRQ.",
+      "variables": {
+        "cliente": {
+          "hint": "Nome, ou 'cliente do setor X' se for confidencial"
+        },
+        "categoria": {
+          "hint": "Soluções Digitais, Squads, Dados & Engenharia, Cloud, Salesforce ou GenAI"
+        },
+        "descricao_do_projeto": {
+          "multiline": true
+        },
+        "resultados": {
+          "hint": "Ex.: −38% no custo de nuvem; deploy de semanal para diário",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "resumo-executivo",
+      "title": "Resumo executivo de documento longo",
+      "category": "documentos",
+      "summary": "Destila um documento extenso para quem decide: mensagem principal, números, riscos e o que se espera do leitor.",
+      "tags": [
+        "resumo",
+        "executivo",
+        "leitura"
+      ],
+      "prompt": "Leia o documento abaixo e escreva um resumo executivo para {{publico}}.\n\nO que o leitor precisa fazer com o resumo: {{objetivo_do_leitor}}\nTamanho máximo: {{tamanho}}\n\nEstrutura:\n1. A mensagem principal em uma frase.\n2. Contexto mínimo para entender.\n3. Conclusões e números que importam, com a página ou seção de origem.\n4. Riscos e pontos de atenção.\n5. O que se espera do leitor: decisão, aprovação ou ciência.\n\nNão acrescente informações que não estejam no documento. Se houver contradições internas, aponte.\n\nDocumento:\n{{documento}}",
+      "variables": {
+        "publico": {
+          "hint": "Ex.: comitê de investimentos"
+        },
+        "objetivo_do_leitor": {
+          "hint": "Ex.: aprovar ou não a fase 2"
+        },
+        "tamanho": {
+          "hint": "Ex.: meia página"
+        },
+        "documento": {
+          "hint": "Cole o texto ou anexe o arquivo e escreva 'em anexo'",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "revisar-texto-tom-brq",
+      "title": "Revisar texto no tom de voz BRQ",
+      "category": "documentos",
+      "summary": "Deixa um texto claro, direto e confiante, no tom editorial da BRQ, sem mudar o conteúdo.",
+      "tags": [
+        "revisão",
+        "tom de voz",
+        "comunicação"
+      ],
+      "prompt": "Revise o texto abaixo para o tom de voz da BRQ: claro, direto, confiante e humano. \"Building what matters.\"\n\nOnde o texto vai ser usado: {{canal}}\n\nRegras:\n- Frases curtas, voz ativa, verbos concretos.\n- Corte jargão, adjetivos vazios (\"inovador\", \"disruptivo\", \"robusto\") e redundâncias.\n- Títulos em sentence case, nunca em caixa alta.\n- Preserve todos os fatos, números e compromissos. Não acrescente promessas.\n- Português do Brasil, norma culta.\n\nDevolva o texto revisado e, depois, uma lista curta das mudanças mais importantes e por quê.\n\nTexto:\n{{texto}}",
+      "variables": {
+        "canal": {
+          "hint": "Ex.: e-mail a cliente, post no LinkedIn, site, proposta"
+        },
+        "texto": {
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "deck-executivo-brq",
+      "title": "Deck executivo no padrão BRQ",
+      "category": "apresentacoes",
+      "summary": "Gera roteiro e conteúdo slide a slide de uma apresentação executiva seguindo o design system BRQ.",
+      "tags": [
+        "deck",
+        "design system",
+        "executivo"
+      ],
+      "prompt": "Crie uma apresentação executiva sobre {{tema}} para {{publico}}, com {{numero_de_slides}} slides.\n\nMensagem que o público precisa levar: {{mensagem_principal}}\nMaterial de apoio:\n{{material}}\n\nSiga o design system BRQ:\n- Fundo preto ou off-white (#EFEFEF) e uma única cor de acento por slide: roxo #460E78, verde #1DA669, laranja #EE7C38 ou azul #5A85CB.\n- Títulos em Aspekta, sentence case, alinhados à esquerda; corpo em Inter; rótulos e números de seção em Geist Mono caixa alta.\n- Moldura editorial com hairline no topo (rótulo · logo brq® · número) e na base (© BRQ · seção).\n- Nenhum texto menor que 22px, muito respiro e no máximo 3 ideias por slide.\n\nPara cada slide, entregue: título (uma afirmação, não um tema), conteúdo, sugestão visual (número grande, gráfico, grafismo isométrico ou foto) e nota do apresentador.\nAbra com capa e agenda e feche com próximos passos e um slide de encerramento \"Building what matters.\".",
+      "variables": {
+        "numero_de_slides": {
+          "hint": "Ex.: 12"
+        },
+        "mensagem_principal": {
+          "hint": "Ex.: modernizar o core agora custa menos do que manter"
+        },
+        "material": {
+          "hint": "Cole dados, textos ou anexe arquivos",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "deck-comite-executivo",
+      "title": "Apresentação de comitê executivo",
+      "category": "apresentacoes",
+      "summary": "Prepara o deck do steering mensal: status, indicadores, riscos e as decisões que precisam sair da reunião.",
+      "tags": [
+        "deck",
+        "steering",
+        "governança"
+      ],
+      "prompt": "Prepare o deck do comitê executivo do projeto {{projeto}} com o cliente {{cliente}}, referente a {{periodo}}.\n\nDados do período:\n{{dados}}\n\nEstrutura (8 a 10 slides):\n1. Capa.\n2. Decisões que precisamos hoje (logo no início).\n3. Resumo do período em 3 números.\n4. Status por frente, com farol.\n5. Entregas realizadas vs. planejadas.\n6. Indicadores do projeto: prazo, custo, qualidade e satisfação.\n7. Riscos e impedimentos, com dono e ação.\n8. O que será entregue no próximo período.\n9. Encerramento.\n\nUse o design system BRQ (preto ou off-white, um acento por slide, Aspekta nos títulos). Títulos devem ser afirmações. Em cada slide, inclua notas do apresentador com o que falar em até 1 minuto.",
+      "variables": {
+        "periodo": {
+          "hint": "Ex.: novembro de 2026"
+        },
+        "dados": {
+          "hint": "Status, números, entregas, riscos",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "deck-kickoff",
+      "title": "Kickoff de projeto",
+      "category": "apresentacoes",
+      "summary": "Monta o deck de kickoff com objetivos, escopo, squad, rituais, cronograma e combinados com o cliente.",
+      "tags": [
+        "deck",
+        "kickoff",
+        "onboarding"
+      ],
+      "prompt": "Monte a apresentação de kickoff do projeto {{projeto}} da BRQ com o cliente {{cliente}}.\n\nInformações do projeto:\n- Objetivo de negócio: {{objetivo}}\n- Escopo e fora de escopo: {{escopo}}\n- Squad BRQ e papéis: {{squad}}\n- Pessoas-chave do cliente: {{stakeholders_do_cliente}}\n- Duração e marcos: {{cronograma}}\n\nSlides: capa; por que estamos aqui; objetivos e indicadores de sucesso; escopo (dentro e fora); quem é quem (BRQ e cliente); modelo de trabalho e rituais; cronograma e marcos; governança e comunicação (fóruns, frequência, canais); riscos iniciais e dependências do cliente; combinados do time; próximos passos das 2 primeiras semanas; encerramento.\n\nPadrão visual BRQ. Marque com [A CONFIRMAR] o que eu não informei e inclua notas do apresentador.",
+      "variables": {
+        "escopo": {
+          "multiline": true
+        },
+        "squad": {
+          "hint": "Ex.: 1 PO, 1 tech lead, 4 devs, 1 QA, 1 UX"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "code-review",
+      "title": "Code review estruturado",
+      "category": "engenharia",
+      "summary": "Revisa um diff ou trecho de código por corretude, segurança, desempenho e legibilidade, com severidade em cada achado.",
+      "tags": [
+        "code review",
+        "qualidade",
+        "segurança"
+      ],
+      "prompt": "Faça o code review do código abaixo como engenheiro sênior da BRQ.\n\nLinguagem e stack: {{stack}}\nContexto da mudança: {{contexto}}\nPadrões do time que devem ser seguidos: {{padroes}}\n\nAnalise, nesta ordem de importância:\n1. Corretude: bugs, casos de borda, concorrência, tratamento de erro.\n2. Segurança: injeção, autenticação e autorização, segredos, dados pessoais (LGPD) em log.\n3. Desempenho: consultas N+1, alocação, I/O desnecessário.\n4. Design e legibilidade: responsabilidades, nomes, duplicação, testabilidade.\n5. Testes: o que falta testar.\n\nPara cada achado: arquivo e linha, severidade (bloqueante, importante ou sugestão), o problema, por que importa e a correção proposta com código. Não comente estilo que um linter resolveria. Termine com um veredito: aprovar, aprovar com ajustes ou pedir mudanças.\n\nCódigo:\n{{codigo}}",
+      "variables": {
+        "stack": {
+          "hint": "Ex.: Java 21, Spring Boot 3, PostgreSQL"
+        },
+        "contexto": {
+          "hint": "O que a mudança deveria fazer"
+        },
+        "padroes": {
+          "hint": "Ex.: Clean Architecture, sem lógica em controller; ou 'nenhum específico'"
+        },
+        "codigo": {
+          "hint": "Cole o diff ou o trecho",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "testes-unitarios",
+      "title": "Gerar testes unitários",
+      "category": "engenharia",
+      "summary": "Escreve testes para uma função ou classe cobrindo caminho feliz, bordas e erros, no framework do projeto.",
+      "tags": [
+        "testes",
+        "qualidade",
+        "TDD"
+      ],
+      "prompt": "Escreva testes unitários para o código abaixo.\n\nFramework de testes: {{framework}}\nConvenções do projeto: {{convencoes}}\n\nAntes de escrever, liste os comportamentos a cobrir: caminho feliz, valores-limite, entradas inválidas, falhas de dependências e regras de negócio implícitas.\n\nRegras:\n- Um comportamento por teste, com nome que descreve o comportamento (dado / quando / então).\n- Mock apenas de dependências externas (I/O, rede, relógio, banco).\n- Sem lógica condicional dentro dos testes.\n- Se encontrar um comportamento que parece bug, escreva o teste com o comportamento esperado e me avise.\n\nCódigo:\n{{codigo}}",
+      "variables": {
+        "framework": {
+          "hint": "Ex.: Jest, JUnit 5 + Mockito, xUnit, pytest"
+        },
+        "convencoes": {
+          "hint": "Ex.: arquivos *.spec.ts ao lado do código; ou 'nenhuma'"
+        },
+        "codigo": {
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "documentar-api-openapi",
+      "title": "Documentar uma API em OpenAPI",
+      "category": "engenharia",
+      "summary": "Gera a especificação OpenAPI 3.1 a partir do código dos controllers ou de exemplos de requisição.",
+      "tags": [
+        "API",
+        "OpenAPI",
+        "documentação"
+      ],
+      "prompt": "Gere a especificação OpenAPI 3.1 (YAML) da API {{nome_da_api}} a partir do material abaixo.\n\nMaterial (controllers, rotas ou exemplos de request e response):\n{{material}}\n\nInclua:\n- info com descrição clara do propósito da API e servers para {{ambientes}}.\n- Cada endpoint com summary, description, parâmetros, corpo, respostas (inclusive 4xx e 5xx) e exemplos realistas, sem dados pessoais reais.\n- Schemas reutilizáveis em components, com tipos, formatos, obrigatoriedade e descrições.\n- O esquema de segurança usado: {{autenticacao}}.\n- Tags agrupando os endpoints por recurso.\n\nDepois do YAML, liste o que não deu para inferir do material e precisa ser confirmado.",
+      "variables": {
+        "material": {
+          "multiline": true
+        },
+        "ambientes": {
+          "hint": "Ex.: dev, hml e prod"
+        },
+        "autenticacao": {
+          "hint": "Ex.: OAuth2 client credentials; JWT bearer; API key"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "analise-exploratoria-dados",
+      "title": "Análise exploratória de dados",
+      "category": "engenharia",
+      "summary": "Conduz a análise exploratória de um conjunto de dados: qualidade, distribuições, relações e achados para o negócio.",
+      "tags": [
+        "dados",
+        "análise",
+        "EDA"
+      ],
+      "prompt": "Faça uma análise exploratória dos dados em anexo ({{arquivo}}).\n\nO que os dados representam: {{descricao_dos_dados}}\nPergunta de negócio: {{pergunta_de_negocio}}\n\nEtapas:\n1. Qualidade: linhas, colunas, tipos, nulos, duplicados e valores fora do esperado. Diga o que tratou e como.\n2. Perfil: distribuição das principais variáveis e estatísticas descritivas.\n3. Relações: correlações e cortes relevantes para a pergunta de negócio.\n4. Achados: até 5, cada um com o número que o sustenta e um gráfico.\n5. Limitações dos dados e próximas análises recomendadas.\n\nFaça os cálculos em código (nada estimado de cabeça) e mostre o código usado. Escreva para quem decide, não para estatístico.",
+      "variables": {
+        "arquivo": {
+          "hint": "Ex.: vendas_2026.csv"
+        },
+        "pergunta_de_negocio": {
+          "hint": "Ex.: por que a recompra caiu no segundo semestre?"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "otimizar-sql",
+      "title": "Otimizar consulta SQL",
+      "category": "engenharia",
+      "summary": "Analisa uma query lenta com o plano de execução e propõe reescrita e índices, explicando o ganho esperado.",
+      "tags": [
+        "SQL",
+        "desempenho",
+        "banco de dados"
+      ],
+      "prompt": "Esta consulta está lenta em {{banco}}, com {{volume}}. Ajude a otimizar.\n\nConsulta:\n{{consulta}}\n\nPlano de execução (se tiver):\n{{plano_de_execucao}}\n\nEstrutura das tabelas e índices existentes:\n{{ddl}}\n\nEntregue:\n1. Diagnóstico: onde está o custo e por quê.\n2. Consulta reescrita, com exatamente o mesmo resultado.\n3. Índices recomendados (DDL) e o impacto deles na escrita.\n4. Como validar o ganho: o que medir antes e depois.\n\nSe algo depender de estatísticas ou da distribuição dos dados que eu não informei, diga qual informação falta.",
+      "variables": {
+        "banco": {
+          "hint": "Ex.: PostgreSQL 16, Oracle 19c, SQL Server 2022"
+        },
+        "volume": {
+          "hint": "Ex.: 80 milhões de linhas na tabela de pedidos"
+        },
+        "consulta": {
+          "multiline": true
+        },
+        "plano_de_execucao": {
+          "hint": "EXPLAIN ANALYZE ou plano real; ou 'não tenho'",
+          "multiline": true
+        },
+        "ddl": {
+          "label": "DDL",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "adr-decisao-arquitetura",
+      "title": "Registro de decisão de arquitetura (ADR)",
+      "category": "arquitetura",
+      "summary": "Documenta uma decisão de arquitetura com contexto, opções avaliadas, decisão e consequências.",
+      "tags": [
+        "ADR",
+        "arquitetura",
+        "decisão"
+      ],
+      "prompt": "Escreva um ADR (Architecture Decision Record) no formato MADR para a decisão abaixo.\n\nTítulo da decisão: {{titulo}}\nContexto e problema: {{contexto}}\nOpções consideradas: {{opcoes}}\nCritérios que importam: {{criterios}}\nDecisão tomada (se já houver): {{decisao}}\n\nSeções: status; contexto; fatores da decisão; opções consideradas, com prós e contras de cada uma em relação aos critérios; decisão e justificativa; consequências (positivas, negativas e o que precisará ser feito); quando revisitar a decisão.\n\nSe a decisão ainda não foi tomada, recomende uma opção e deixe claro que é recomendação. Seja honesto sobre os contras da opção escolhida.",
+      "variables": {
+        "contexto": {
+          "multiline": true
+        },
+        "opcoes": {
+          "hint": "Ex.: Kafka; RabbitMQ; Amazon SQS + SNS",
+          "multiline": true
+        },
+        "criterios": {
+          "hint": "Ex.: custo, prazo, segurança, conhecimento do time, lock-in"
+        },
+        "decisao": {
+          "hint": "Ou 'ainda não decidida'"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "diagrama-c4-mermaid",
+      "title": "Diagrama C4 em Mermaid",
+      "category": "arquitetura",
+      "summary": "Desenha os diagramas de contexto e de containers (modelo C4) de um sistema em Mermaid, prontos para o README.",
+      "tags": [
+        "diagrama",
+        "C4",
+        "Mermaid"
+      ],
+      "prompt": "Desenhe a arquitetura do sistema {{nome_do_sistema}} no modelo C4, em Mermaid.\n\nDescrição do sistema:\n{{descricao}}\n\nEntregue:\n1. Diagrama de contexto (nível 1): pessoas, o sistema e os sistemas externos com que ele conversa.\n2. Diagrama de containers (nível 2): aplicações, bancos, filas e serviços, com tecnologia e protocolo em cada relação.\n3. Tabela com cada elemento, sua responsabilidade e quem é o dono.\n\nUse a sintaxe C4 do Mermaid (C4Context, C4Container), com rótulos em português. Se faltar informação sobre alguma relação, desenhe com o rótulo \"a confirmar\" e liste as dúvidas no fim.",
+      "variables": {
+        "descricao": {
+          "hint": "Componentes, integrações, tecnologias, usuários",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "estimativa-custo-cloud",
+      "title": "Estimativa de custo de nuvem (FinOps)",
+      "category": "arquitetura",
+      "summary": "Estima o custo mensal de uma arquitetura em nuvem e aponta onde economizar, com premissas explícitas.",
+      "tags": [
+        "FinOps",
+        "cloud",
+        "custos"
+      ],
+      "prompt": "Estime o custo mensal da arquitetura abaixo na {{provedor}}, região {{regiao}}.\n\nArquitetura e volumes:\n{{arquitetura}}\n\nEntregue:\n1. Tabela por serviço: configuração, quantidade, premissa de uso e custo mensal estimado em USD e em BRL (cotação de {{cotacao}}).\n2. Total por ambiente: produção, homologação e desenvolvimento.\n3. Oportunidades de economia (reservas ou savings plans, rightsizing, desligamento fora do horário, camadas de armazenamento, spot), com a economia estimada de cada uma.\n4. Premissas e riscos de variação do custo.\n\nLembre que preços mudam e indique onde conferir na calculadora oficial do provedor. Não arredonde para esconder incerteza: dê faixas quando a premissa for fraca.",
+      "variables": {
+        "provedor": {
+          "hint": "Ex.: AWS, Azure, Google Cloud"
+        },
+        "regiao": {
+          "hint": "Ex.: sa-east-1 (São Paulo)"
+        },
+        "arquitetura": {
+          "hint": "Serviços, tamanhos, tráfego, armazenamento, horas de uso",
+          "multiline": true
+        },
+        "cotacao": {
+          "hint": "Ex.: R$ 5,40"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "plano-migracao-cloud",
+      "title": "Plano de migração para a nuvem",
+      "category": "arquitetura",
+      "summary": "Planeja a migração de aplicações on-premises para a nuvem em ondas, com estratégia 7R e plano de corte.",
+      "tags": [
+        "cloud",
+        "migração",
+        "7R"
+      ],
+      "prompt": "Planeje a migração para a {{provedor}} do portfólio de aplicações abaixo.\n\nInventário de aplicações:\n{{inventario_de_aplicacoes}}\n\nRestrições: {{restricoes}}\n\nEntregue:\n1. Classificação de cada aplicação pela estratégia 7R (retire, retain, rehost, relocate, replatform, refactor, repurchase), com justificativa.\n2. Ondas de migração agrupadas por dependência e risco, começando por um piloto de baixo risco.\n3. Landing zone necessária: contas, rede, identidade, segurança e observabilidade.\n4. Plano de corte (cutover) e de rollback para cada onda.\n5. Riscos principais e como mitigá-los.\n6. Equipe necessária e duração estimada, com premissas.",
+      "variables": {
+        "inventario_de_aplicacoes": {
+          "hint": "Aplicação, tecnologia, banco, criticidade, dependências",
+          "multiline": true
+        },
+        "restricoes": {
+          "hint": "Janelas de parada, compliance, prazo, contrato de data center",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "historias-de-usuario",
+      "title": "Histórias de usuário com critérios de aceite",
+      "category": "squads",
+      "summary": "Quebra uma funcionalidade em histórias INVEST com critérios de aceite em Gherkin, prontas para o refinamento.",
+      "tags": [
+        "backlog",
+        "user stories",
+        "Gherkin"
+      ],
+      "prompt": "Quebre a funcionalidade abaixo em histórias de usuário para o backlog da squad.\n\nProduto: {{produto}}\nFuncionalidade: {{funcionalidade}}\nPersonas envolvidas: {{personas}}\nRegras de negócio conhecidas: {{regras}}\n\nPara cada história:\n- Formato \"Como <persona>, quero <ação> para <benefício>\".\n- Critérios de aceite em Gherkin (Dado / Quando / Então), incluindo cenários de erro e de borda.\n- Notas técnicas e dependências.\n- Estimativa relativa sugerida (P, M ou G) e por quê.\n\nAs histórias devem seguir INVEST e caber em uma sprint. Ordene pela sequência de entrega que gera valor mais cedo. No fim, liste as perguntas para o PO levar ao refinamento.",
+      "variables": {
+        "funcionalidade": {
+          "multiline": true
+        },
+        "regras": {
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "retrospectiva",
+      "title": "Facilitar uma retrospectiva",
+      "category": "squads",
+      "summary": "Prepara a dinâmica da retro e, depois, organiza os pontos levantados em ações com dono e data.",
+      "tags": [
+        "retro",
+        "ágil",
+        "melhoria contínua"
+      ],
+      "prompt": "Ajude a facilitar a retrospectiva da sprint {{sprint}} da squad {{squad}}.\n\nContexto da sprint (o que aconteceu, métricas, humor do time):\n{{contexto}}\n\nParte 1, antes da retro: sugira uma dinâmica adequada a esse contexto (não a de sempre), com roteiro de 60 minutos, minuto a minuto, e as perguntas de abertura.\n\nParte 2, depois da retro, com os post-its abaixo: agrupe por tema, identifique as causas prováveis e proponha no máximo 3 ações SMART, cada uma com dono e data. Aponte se alguma ação de retros anteriores continua pendente: {{acoes_anteriores}}\n\nPost-its (se já tiver):\n{{post_its}}",
+      "variables": {
+        "contexto": {
+          "multiline": true
+        },
+        "acoes_anteriores": {
+          "hint": "Ou 'nenhuma'"
+        },
+        "post_its": {
+          "label": "Post-its",
+          "hint": "Ou 'ainda não temos'",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "okrs",
+      "title": "OKRs de squad ou de área",
+      "category": "squads",
+      "summary": "Escreve OKRs trimestrais ligados à estratégia, com resultados-chave mensuráveis e iniciativas à parte.",
+      "tags": [
+        "OKR",
+        "planejamento",
+        "metas"
+      ],
+      "prompt": "Escreva os OKRs de {{time}} para {{trimestre}}.\n\nEstratégia da empresa ou do cliente que devemos apoiar: {{estrategia}}\nSituação atual e números de partida: {{situacao_atual}}\n\nRegras:\n- No máximo 3 objetivos, inspiradores e qualitativos.\n- 2 a 4 resultados-chave por objetivo, mensuráveis, com valor de partida e meta (resultado, não tarefa).\n- Iniciativas listadas à parte, ligadas aos KRs que elas movem.\n- Para cada KR, como e com que frequência será medido.\n\nDepois, critique os próprios OKRs: quais KRs são na verdade tarefas, quais são fáceis demais ou impossíveis. Ajuste e entregue a versão final.",
+      "variables": {
+        "trimestre": {
+          "hint": "Ex.: 1º trimestre de 2027"
+        },
+        "estrategia": {
+          "multiline": true
+        },
+        "situacao_atual": {
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "plano-de-projeto",
+      "title": "Plano de projeto e cronograma",
+      "category": "squads",
+      "summary": "Estrutura o plano de projeto com EAP, cronograma por fases, caminho crítico, RACI, riscos e comunicação.",
+      "tags": [
+        "planejamento",
+        "cronograma",
+        "riscos"
+      ],
+      "prompt": "Monte o plano do projeto {{projeto}}.\n\nObjetivo: {{objetivo}}\nEscopo: {{escopo}}\nEquipe disponível: {{equipe}}\nData de início e marco obrigatório: {{datas}}\n\nEntregue:\n1. EAP (estrutura analítica do projeto) em até 3 níveis.\n2. Cronograma por fases em tabela: duração, dependências, início, fim e responsável.\n3. Caminho crítico e folgas.\n4. Matriz RACI das principais entregas.\n5. Riscos com probabilidade, impacto, resposta e dono.\n6. Plano de comunicação: fórum, público, frequência e conteúdo.\n\nInforme as premissas das estimativas. Se o marco obrigatório não couber, diga isso claramente e proponha opções (cortar escopo, adicionar pessoas ou fasear).",
+      "variables": {
+        "escopo": {
+          "multiline": true
+        },
+        "datas": {
+          "hint": "Ex.: início em 05/01/2027, go-live obrigatório em 30/06/2027"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "responder-rfp",
+      "title": "Responder a uma RFP",
+      "category": "comercial",
+      "summary": "Lê a RFP ou o edital, extrai requisitos e critérios e redige a resposta da BRQ item a item.",
+      "tags": [
+        "RFP",
+        "licitação",
+        "proposta"
+      ],
+      "prompt": "Ajude a BRQ a responder a RFP de {{cliente}}, em anexo.\n\nEtapa 1, análise (entregue antes de redigir):\n- Requisitos obrigatórios, desejáveis e eliminatórios, em tabela com a referência de cada item.\n- Critérios de avaliação e pesos.\n- Prazos, formato exigido e documentos a anexar.\n- Riscos contratuais e pontos que exigem esclarecimento, com as perguntas sugeridas para o período de dúvidas.\n- Aderência: onde a BRQ é forte, onde é fraca e o que é decisivo para participar ou não.\n\nEtapa 2, resposta: redija item a item, na ordem e numeração da RFP, com respostas objetivas e comprováveis. Use [EVIDÊNCIA] onde devo anexar atestado, case ou certificação e [A CONFIRMAR] para o que eu não informei.\n\nDiferenciais da BRQ que quero destacar: {{diferenciais}}",
+      "variables": {
+        "diferenciais": {
+          "hint": "Ex.: squads especialistas em seguros, parceria AWS, X-Ray para legado",
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "preparar-reuniao-cliente",
+      "title": "Preparação para reunião com cliente",
+      "category": "comercial",
+      "summary": "Gera um briefing de uma página: contexto da conta, objetivos, perguntas de descoberta e objeções prováveis.",
+      "tags": [
+        "reunião",
+        "descoberta",
+        "conta"
+      ],
+      "prompt": "Prepare um briefing de uma página para minha reunião com {{cliente}} em {{data}}.\n\nParticipantes do cliente: {{participantes_do_cliente}}\nObjetivo da reunião: {{objetivo}}\nO que já sei da conta: {{historico}}\n\nInclua:\n1. Contexto da empresa e do setor que importa para a conversa. Sinalize o que precisa ser verificado por ser informação que muda com o tempo.\n2. O que cada participante provavelmente valoriza.\n3. Três objetivos para a reunião, do mínimo aceitável ao ideal.\n4. Até 8 perguntas de descoberta abertas, em ordem.\n5. Objeções prováveis e como responder.\n6. O próximo passo concreto que quero sair com.",
+      "variables": {
+        "participantes_do_cliente": {
+          "hint": "Nome e cargo"
+        },
+        "historico": {
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "email-followup",
+      "title": "E-mail de follow-up pós-reunião",
+      "category": "comercial",
+      "summary": "Escreve o follow-up com resumo, compromissos de cada lado e próximo passo, pronto para enviar.",
+      "tags": [
+        "e-mail",
+        "follow-up",
+        "cliente"
+      ],
+      "prompt": "Escreva o e-mail de follow-up da reunião de hoje com {{cliente}}.\n\nPara: {{destinatarios}}\nAnotações da reunião:\n{{anotacoes}}\n\nO e-mail deve:\n- Ter assunto claro, com o nome do projeto ou do tema.\n- Agradecer em uma linha, sem exagero.\n- Resumir em bullets o que foi entendido e acordado.\n- Listar os próximos passos com responsável (nosso e deles) e data.\n- Fechar com uma pergunta ou pedido objetivo que facilite a resposta.\n\nAté 150 palavras no corpo. Tom profissional e caloroso, português do Brasil.",
+      "variables": {
+        "anotacoes": {
+          "multiline": true
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
+    {
+      "id": "dimensionar-squad",
+      "title": "Dimensionar squad e esforço",
+      "category": "comercial",
+      "summary": "Estima esforço e composição de squad para um escopo, com faixa de incerteza e cenários de prazo.",
+      "tags": [
+        "estimativa",
+        "squad",
+        "pré-venda"
+      ],
+      "prompt": "Estime o esforço e a composição de squad para o escopo abaixo.\n\nEscopo:\n{{escopo}}\n\nContexto técnico: {{contexto_tecnico}}\nPrazo desejado: {{prazo}}\n\nEntregue:\n1. Escopo quebrado em épicos, com estimativa em semanas-pessoa (otimista, provável e pessimista).\n2. Composição da squad: papéis, senioridade e dedicação (%), e por que cada papel é necessário.\n3. Três cenários (prazo mínimo com mais gente, equilibrado e enxuto), com o impacto no risco.\n4. Premissas e o que, se mudar, altera a estimativa.\n5. Uma fase 0 de discovery, se a incerteza for alta.\n\nNão converta em preço. Mostre a incerteza em vez de dar um número único.",
+      "variables": {
+        "escopo": {
+          "multiline": true
+        },
+        "contexto_tecnico": {
+          "hint": "Stack, integrações, legado, ambientes"
+        }
+      },
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    }
+  ]
+}

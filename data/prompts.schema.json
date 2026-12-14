@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prompts.schema.json",
+  "title": "Catálogo de prompts BRQ",
+  "description": "Formato do arquivo data/prompts.json. Variáveis no texto do prompt usam a sintaxe {{nome_da_variavel}}.",
+  "type": "object",
+  "required": ["version", "updatedAt", "categories", "prompts"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Número da versão do catálogo. Sobe 1 a cada alteração salva."
+    },
+    "updatedAt": { "type": "string", "format": "date", "description": "Data da última alteração (AAAA-MM-DD)." },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "accent"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "accent": {
+            "enum": ["roxo", "verde", "laranja", "azul", "ink"],
+            "description": "Cor da tag da categoria no design system BRQ."
+          },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "prompts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "category", "summary", "prompt", "createdAt", "updatedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Identificador estável, usado no link do prompt (#/p/<id>). Não mude depois de publicado."
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "category": { "type": "string", "description": "id de uma das categorias." },
+          "summary": { "type": "string", "minLength": 1, "description": "Uma frase sobre o que o prompt faz." },
+          "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "skill": { "type": "string", "description": "Nome da skill do Claude que o prompt aciona, se houver." },
+          "prompt": { "type": "string", "minLength": 1 },
+          "variables": {
+            "type": "object",
+            "description": "Ajuda para preencher as variáveis {{...}} do prompt. Opcional: variáveis sem entrada aqui aparecem com o nome formatado.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string" },
+                "hint": { "type": "string" },
+                "multiline": { "type": "boolean" }
+              }
+            }
+          },
+          "createdAt": { "type": "string", "format": "date" },
+          "updatedAt": { "type": "string", "format": "date" }
+        }
+      }
+    }
+  }
+}

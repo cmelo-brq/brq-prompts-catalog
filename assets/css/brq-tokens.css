@@ -1,0 +1,108 @@
+/* BRQ Design System — tokens (gerados de tokens.json do design system) e fontes. */
+
+@font-face {
+  font-family: 'Aspekta';
+  src: url('../fonts/Aspekta-450.woff2') format('woff2');
+  font-weight: 400 550;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-latin-ext.woff2') format('woff2-variations'), url('../fonts/Inter-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-latin.woff2') format('woff2-variations'), url('../fonts/Inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../fonts/GeistMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../fonts/GeistMono-SemiBold.woff2') format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Escala monocromática */
+  --brq-black: #000000;
+  --brq-ink: #1a1a1a;
+  --brq-gray-900: #2a2a2a;
+  --brq-gray-800: #4a4a4a;
+  --brq-gray-600: #808080;
+  --brq-gray-400: #b8b8b8;
+  --brq-gray-300: #d9d9d9;
+  --brq-gray-200: #efefef;
+  --brq-gray-100: #f5f5f5;
+  --brq-white: #ffffff;
+
+  /* Acentos (um por tela; só convivem em tags de categoria) */
+  --brq-roxo: #460e78;
+  --brq-verde: #1da669;
+  --brq-laranja: #ee7c38;
+  --brq-azul: #5a85cb;
+  --brq-roxo-400: #7a3ab3;
+  --brq-verde-400: #4fc68a;
+  --brq-laranja-400: #f3a072;
+  --brq-azul-400: #8aa8dc;
+
+  /* Semânticos */
+  --surface-ink: var(--brq-black);
+  --surface-paper: var(--brq-gray-200);
+  --surface-paper-pure: var(--brq-white);
+  --surface-raised: var(--brq-gray-100);
+  --fg-on-ink: var(--brq-white);
+  --fg-on-ink-muted: var(--brq-gray-400);
+  --fg-on-ink-subtle: var(--brq-gray-600);
+  --fg-on-paper: var(--brq-black);
+  --fg-on-paper-muted: var(--brq-gray-800);
+  --fg-on-paper-subtle: var(--brq-gray-600);
+  --hairline-on-ink: rgba(255, 255, 255, 0.18);
+  --hairline-on-paper: rgba(0, 0, 0, 0.14);
+  --hairline-weight: 1px;
+
+  /* Tipografia */
+  --font-display: 'Aspekta', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Espaço (base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Raios */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+  --radius-pill: 999px;
+
+  /* Sombra (a marca é flat: só quando estritamente necessário) */
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.08);
+
+  --t-base: 200ms;
+}

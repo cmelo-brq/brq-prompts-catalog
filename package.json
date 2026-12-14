@@ -1,0 +1,10 @@
+{
+  "name": "prompts-catalog",
+  "private": true,
+  "description": "Catálogo de prompts BRQ, publicado no GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "dev": "npx --yes http-server -c-1 -p 8080 ."
+  }
+}
