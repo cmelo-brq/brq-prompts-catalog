@@ -1,0 +1,44 @@
+name: Atualizar uso
+
+# Todo dia lê a contagem de usos no GoatCounter, grava data/uso.json (versionado) e republica o site.
+# Precisa da variável do repositório GOATCOUNTER_CODE (Settings → Secrets and variables → Actions → Variables).
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # 06:17 em Brasília
+  workflow_dispatch:
+
+jobs:
+  atualizar:
+    if: vars.GOATCOUNTER_CODE != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ler contagens do GoatCounter
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: node scripts/atualizar-uso.mjs
+      - name: Versionar data/uso.json
+        id: commit
+        run: |
+          if git diff --quiet -- data/uso.json; then
+            echo "mudou=nao" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/uso.json
+            git commit -m "chore(uso): atualiza contagem de uso dos prompts"
+            git push
+            echo "mudou=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Republicar o site
+        if: steps.commit.outputs.mudou == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

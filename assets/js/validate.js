@@ -6,7 +6,7 @@ export const VAR_RE = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const PROMPT_KEYS = ['id', 'title', 'category', 'summary', 'tags', 'skill', 'prompt', 'variables', 'createdAt', 'updatedAt'];
-const CATEGORY_KEYS = ['id', 'name', 'accent', 'description'];
+const CATEGORY_KEYS = ['id', 'name', 'accent', 'description', 'separate', 'link'];
 const ROOT_KEYS = ['$schema', 'version', 'updatedAt', 'categories', 'prompts'];
 
 export function variablesIn(text) {
@@ -39,6 +39,8 @@ export function validateCatalog(data) {
     else catIds.add(c.id);
     if (!isStr(c.name)) errors.push(`${where}: "name" é obrigatório.`);
     if (!ACCENTS.includes(c.accent)) errors.push(`${where}: "accent" deve ser um de ${ACCENTS.join(', ')}.`);
+    if (c.separate !== undefined && typeof c.separate !== 'boolean') errors.push(`${where}: "separate" deve ser true ou false.`);
+    if (c.link !== undefined && (!c.link || !isStr(c.link.label) || !/^https:\/\//.test(c.link.url || ''))) errors.push(`${where}: "link" precisa de "label" e de uma "url" https.`);
   });
 
   const ids = new Set();
@@ -72,5 +74,31 @@ export function validateCatalog(data) {
   });
 
   for (const id of catIds) if (!used.has(id)) warnings.push(`Categoria "${id}" não tem nenhum prompt.`);
+  return { errors, warnings };
+}
+
+// data/mercado.json: estatísticas de uso de IA no mercado, ligadas aos prompts do catálogo.
+export function validateMarket(market, catalog) {
+  const errors = [];
+  const warnings = [];
+  if (!market || typeof market !== 'object') return { errors: ['mercado.json não é um objeto JSON.'], warnings };
+  const fontes = new Set((market.fontes || []).map((f) => f.id));
+  (market.fontes || []).forEach((f, i) => {
+    if (!isStr(f.id) || !isStr(f.titulo) || !/^https:\/\//.test(f.url || '')) errors.push(`mercado.json: fonte #${i + 1} precisa de id, titulo e url https.`);
+  });
+  const ids = new Set(((catalog && catalog.prompts) || []).map((p) => p.id));
+  (market.destaques || []).forEach((d, i) => {
+    if (!isStr(d.valor) || !isStr(d.rotulo)) errors.push(`mercado.json: destaque #${i + 1} precisa de valor e rotulo.`);
+    if (!fontes.has(d.fonte)) errors.push(`mercado.json: destaque #${i + 1} cita a fonte "${d.fonte}", que não existe.`);
+  });
+  (market.rankings || []).forEach((r, i) => {
+    const where = `mercado.json: ranking ${r.id || `#${i + 1}`}`;
+    if (!isStr(r.titulo) || !Array.isArray(r.itens)) { errors.push(`${where}: precisa de titulo e itens.`); return; }
+    if (!fontes.has(r.fonte)) errors.push(`${where}: cita a fonte "${r.fonte}", que não existe.`);
+    r.itens.forEach((it) => {
+      if (!isStr(it.nome) || typeof it.valor !== 'number') errors.push(`${where}: cada item precisa de nome e valor numérico.`);
+      for (const pid of it.prompts || []) if (!ids.has(pid)) warnings.push(`${where}: o prompt "${pid}" não existe no catálogo.`);
+    });
+  });
   return { errors, warnings };
 }

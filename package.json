@@ -1,5 +1,5 @@
 {
-  "name": "prompts-catalog",
+  "name": "brq-prompts-catalog",
   "private": true,
   "description": "Catálogo de prompts BRQ, publicado no GitHub Pages.",
   "type": "module",

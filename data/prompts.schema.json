@@ -28,7 +28,14 @@
             "enum": ["roxo", "verde", "laranja", "azul", "ink"],
             "description": "Cor da tag da categoria no design system BRQ."
           },
-          "description": { "type": "string" }
+          "description": { "type": "string" },
+          "separate": { "type": "boolean", "description": "true = a categoria aparece numa seção à parte, fora do catálogo principal." },
+          "link": {
+            "type": "object",
+            "required": ["label", "url"],
+            "additionalProperties": false,
+            "properties": { "label": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" } }
+          }
         }
       }
     },

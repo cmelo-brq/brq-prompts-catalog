@@ -1,0 +1,178 @@
+{
+  "updatedAt": "2026-12-14",
+  "aviso": "Números de estudos públicos publicados até junho de 2026, reunidos sem busca na web nesta versão do catálogo. Confira na fonte antes de citar em material para clientes.",
+  "fontes": [
+    {
+      "id": "openai-nber-2025",
+      "curto": "OpenAI e NBER",
+      "titulo": "How People Use ChatGPT",
+      "autor": "Chatterji, Cunningham, Deming, Hitzig, Ong, Shan e Wadman (OpenAI e NBER)",
+      "data": "set/2025",
+      "url": "https://www.nber.org/papers/w34255"
+    },
+    {
+      "id": "anthropic-eci-2025-02",
+      "curto": "Anthropic",
+      "titulo": "Anthropic Economic Index: quais tarefas econômicas são feitas com IA",
+      "autor": "Anthropic",
+      "data": "fev/2025",
+      "url": "https://www.anthropic.com/economic-index"
+    },
+    {
+      "id": "anthropic-eci-2025-09",
+      "curto": "Anthropic",
+      "titulo": "Anthropic Economic Index: uso por geografia e por empresas (API)",
+      "autor": "Anthropic",
+      "data": "set/2025",
+      "url": "https://www.anthropic.com/economic-index"
+    }
+  ],
+  "destaques": [
+    {
+      "valor": "~78%",
+      "rotulo": "das conversas no ChatGPT são orientação prática, busca de informação ou escrita",
+      "fonte": "openai-nber-2025"
+    },
+    {
+      "valor": "~40%",
+      "rotulo": "das mensagens de trabalho no ChatGPT são de escrita; a maioria pede para editar, revisar ou traduzir um texto do usuário",
+      "fonte": "openai-nber-2025"
+    },
+    {
+      "valor": "37%",
+      "rotulo": "das conversas no Claude são de computação e matemática, a ocupação que mais usa IA",
+      "fonte": "anthropic-eci-2025-02"
+    },
+    {
+      "valor": "27% → 39%",
+      "rotulo": "das conversas no Claude passaram a delegar a tarefa inteira à IA, de dez/2024 a ago/2025",
+      "fonte": "anthropic-eci-2025-09"
+    }
+  ],
+  "rankings": [
+    {
+      "id": "chatgpt-temas",
+      "titulo": "Para que as pessoas usam o ChatGPT",
+      "unidade": "% das mensagens",
+      "fonte": "openai-nber-2025",
+      "nota": "Principais temas em jun/2025. Os demais temas somam o restante.",
+      "itens": [
+        {
+          "nome": "Orientação prática",
+          "valor": 29,
+          "detalhe": "como fazer, tutoria, conselhos, ideias",
+          "prompts": [
+            "explicar-conceito",
+            "plano-de-estudo",
+            "comparar-opcoes",
+            "brainstorm-de-ideias",
+            "formula-de-planilha"
+          ]
+        },
+        {
+          "nome": "Busca de informação",
+          "valor": 24,
+          "detalhe": "fatos, pesquisas, comparações",
+          "prompts": [
+            "pesquisa-com-fontes",
+            "pesquisa-de-benchmark",
+            "resumo-executivo",
+            "faq-a-partir-de-documentos"
+          ]
+        },
+        {
+          "nome": "Escrita",
+          "valor": 24,
+          "detalhe": "editar, revisar, resumir, traduzir e redigir",
+          "prompts": [
+            "revisar-texto-tom-brq",
+            "traduzir-texto",
+            "responder-email-dificil",
+            "ata-reuniao",
+            "email-followup"
+          ]
+        },
+        {
+          "nome": "Programação",
+          "valor": 4.2,
+          "detalhe": "escrever, depurar e explicar código",
+          "prompts": [
+            "depurar-erro",
+            "explicar-codigo",
+            "code-review",
+            "testes-unitarios"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "claude-ocupacoes",
+      "titulo": "Em que tipo de trabalho o Claude é usado",
+      "unidade": "% das conversas",
+      "fonte": "anthropic-eci-2025-02",
+      "nota": "Grupos de ocupação com mais conversas. Os demais grupos somam o restante.",
+      "itens": [
+        {
+          "nome": "Computação e matemática",
+          "valor": 37.2,
+          "detalhe": "desenvolvimento, depuração, dados",
+          "prompts": [
+            "depurar-erro",
+            "refatorar-codigo",
+            "modelagem-de-dados",
+            "design-doc-rfc"
+          ]
+        },
+        {
+          "nome": "Artes, design e mídia",
+          "valor": 10.3,
+          "detalhe": "escrita, edição, conteúdo",
+          "prompts": [
+            "revisar-texto-tom-brq",
+            "case-one-pager",
+            "deck-executivo-brq"
+          ]
+        },
+        {
+          "nome": "Educação",
+          "valor": 9.3,
+          "detalhe": "explicações, material de estudo",
+          "prompts": [
+            "explicar-conceito",
+            "plano-de-estudo",
+            "manual-do-usuario"
+          ]
+        },
+        {
+          "nome": "Escritório e administrativo",
+          "valor": 7.9,
+          "detalhe": "documentos, e-mails, planilhas",
+          "prompts": [
+            "ata-reuniao",
+            "formula-de-planilha",
+            "procedimento-operacional-padrao"
+          ]
+        },
+        {
+          "nome": "Ciências",
+          "valor": 6.4,
+          "detalhe": "pesquisa e análise",
+          "prompts": [
+            "analise-exploratoria-dados",
+            "pesquisa-com-fontes"
+          ]
+        },
+        {
+          "nome": "Negócios e finanças",
+          "valor": 5.9,
+          "detalhe": "análises, business case, planejamento",
+          "prompts": [
+            "business-case-cliente",
+            "calculadora-roi",
+            "priorizacao-de-iniciativas"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -42,9 +42,9 @@
       </div>
       <div class="hero__body">
         <div>
-          <p class="brq-mono hero__eyebrow">Skills · Documentos · Engenharia · Pré-venda</p>
+          <p class="brq-mono hero__eyebrow">Documentos · Templates · Engenharia · Comercial</p>
           <h1 class="hero__title">Prompts para construir o que importa.</h1>
-          <p class="brq-body brq-body--lg hero__lede">Os prompts que usamos na BRQ, prontos para o Claude. Escolha um, preencha as variáveis e copie.</p>
+          <p class="brq-body brq-body--lg hero__lede">Os prompts que usamos na consultoria da BRQ, prontos para qualquer assistente de IA. Escolha um, preencha as variáveis e copie.</p>
         </div>
         <svg class="hero__art" viewBox="40 70 280 280" fill="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
           <path d="M 60 240 L 120 210 L 180 240 L 120 270 Z"/>
@@ -69,24 +69,96 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="toolbar" aria-label="Busca e filtros">
-      <div class="toolbar__row">
-        <div class="brq-field search">
-          <label for="busca">Buscar prompts</label>
-          <input id="busca" type="search" placeholder="Título, assunto, skill, tag…" autocomplete="off">
-          <span class="search__kbd" aria-hidden="true">/</span>
-        </div>
-        <p class="brq-mono toolbar__count" id="count" aria-live="polite"></p>
-      </div>
-      <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria"></div>
-    </section>
+  <main id="main">
+    <nav class="wrap tabs" aria-label="Seções">
+      <a class="tab" href="#catalogo" id="tab-catalogo" aria-current="page">Catálogo</a>
+      <a class="tab" href="#scorecard" id="tab-scorecard">Scorecard</a>
+    </nav>
 
-    <p class="loading brq-mono" id="loading">Carregando prompts…</p>
-    <section class="grid" id="lista" aria-label="Prompts"></section>
-    <div class="empty" id="empty" hidden>
-      <p class="brq-subtitle brq-subtitle--sm" id="empty-text">Nenhum prompt encontrado.</p>
-      <button class="brq-btn brq-btn--outline" type="button" id="btn-clear">Limpar busca</button>
+    <div id="view-catalogo">
+      <div class="wrap">
+        <section class="toolbar" aria-label="Busca e filtros">
+          <div class="toolbar__row">
+            <div class="brq-field search">
+              <label for="busca">Buscar prompts</label>
+              <input id="busca" type="search" placeholder="Título, assunto, tag…" autocomplete="off">
+              <span class="search__kbd" aria-hidden="true">/</span>
+            </div>
+            <div class="brq-field sort">
+              <label for="ordem">Ordem</label>
+              <select id="ordem">
+                <option value="catalogo">Do catálogo</option>
+                <option value="uso">Mais usados</option>
+                <option value="az">A–Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar__row toolbar__row--filters">
+            <div class="filters" id="filters" role="group" aria-label="Filtrar por categoria"></div>
+            <p class="brq-mono toolbar__count" id="count" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <p class="loading brq-mono" id="loading">Carregando prompts…</p>
+        <section class="grid" id="lista" aria-label="Prompts"></section>
+        <div class="empty" id="empty" hidden>
+          <p class="brq-subtitle brq-subtitle--sm" id="empty-text">Nenhum prompt encontrado.</p>
+          <button class="brq-btn brq-btn--outline" type="button" id="btn-clear">Limpar busca</button>
+        </div>
+      </div>
+
+      <!-- Categorias à parte (ex.: X-Ray), que dependem de skills do Claude -->
+      <section class="apart brq-root--ink" id="apart" aria-labelledby="apart-title" hidden>
+        <div class="wrap">
+          <div class="brq-frame__bar brq-frame__bar--top"><span>À parte</span><span></span><span>Dependem de skills do Claude</span></div>
+          <div class="apart__head">
+            <h2 class="brq-h1" id="apart-title">Prompts das ferramentas BRQ para o Claude</h2>
+            <p class="brq-body apart__lede">Estes prompts não são agnósticos: usam skills do Claude criadas na BRQ, como o BRQ Software X-Ray. Instale a skill antes de usar.</p>
+          </div>
+          <div id="apart-groups"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-scorecard" hidden>
+      <div class="wrap sc">
+        <header class="sc-head">
+          <h2 class="sc-title">Scorecard de uso</h2>
+          <p class="brq-body sc-lede">Quais prompts do catálogo são mais usados e o que o mercado mais pede à IA. Cada vez que alguém copia um prompt ou o abre no Claude ou no ChatGPT conta como um uso. A nota vai de 0 a 10, e 10 é o prompt mais usado.</p>
+          <p class="note sc-mode" id="sc-mode"></p>
+        </header>
+        <div class="sc-kpis" id="sc-kpis"></div>
+        <div class="sc-cols">
+          <section class="sc-block" aria-labelledby="sc-rank-title">
+            <div class="sc-block__head"><h3 class="brq-h3" id="sc-rank-title">Mais usados</h3><span class="brq-mono brq-mono--sm">Usos · Nota</span></div>
+            <ol class="rank" id="sc-rank"></ol>
+            <p class="sc-empty" id="sc-rank-empty" hidden>Ainda não há usos registrados. A contagem começa quando alguém copia um prompt ou o abre no Claude ou no ChatGPT.</p>
+            <button class="brq-btn brq-btn--outline sc-more" type="button" id="sc-more" hidden>Ver todos</button>
+          </section>
+          <section class="sc-block" aria-labelledby="sc-cat-title">
+            <div class="sc-block__head"><h3 class="brq-h3" id="sc-cat-title">Uso por categoria</h3><span class="brq-mono brq-mono--sm">% dos usos</span></div>
+            <div class="bars" id="sc-cats"></div>
+            <div class="sc-block__head sc-block__head--sub"><h3 class="brq-h4">Nunca usados</h3><span class="brq-mono brq-mono--sm" id="sc-unused-n"></span></div>
+            <p class="sc-unused" id="sc-unused"></p>
+          </section>
+        </div>
+      </div>
+
+      <section class="market brq-root--ink" aria-labelledby="mk-title">
+        <div class="wrap">
+          <div class="brq-frame__bar brq-frame__bar--top"><span>Mercado</span><span></span><span id="mk-date"></span></div>
+          <div class="market__head">
+            <h2 class="brq-h1" id="mk-title">O que o mercado mais pede à IA</h2>
+            <p class="note market__note" id="mk-note"></p>
+          </div>
+          <div class="market__highlights" id="mk-highlights"></div>
+          <div class="sc-cols" id="mk-rankings"></div>
+          <div class="market__sources">
+            <p class="brq-mono brq-mono--sm">Fontes</p>
+            <ol id="mk-sources"></ol>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -100,6 +172,7 @@
       </span>
     </div>
     <p class="site-foot__note" id="foot-note">Leitura pública. Edição restrita ao mantenedor; cada alteração vira um commit no GitHub.</p>
+    <p class="site-foot__note">O uso dos prompts é contado de forma anônima, sem cookies, só para o scorecard.</p>
   </footer>
 
   <!-- Painel de detalhe do prompt -->
@@ -133,6 +206,7 @@
       <div class="actions">
         <button class="brq-btn" type="button" id="d-copy">Copiar prompt</button>
         <a class="brq-btn brq-btn--outline" id="d-claude" href="#" target="_blank" rel="noopener">Abrir no Claude <span class="brq-btn__arrow">→</span></a>
+        <a class="brq-btn brq-btn--outline" id="d-chatgpt" href="#" target="_blank" rel="noopener">Abrir no ChatGPT <span class="brq-btn__arrow">→</span></a>
         <button class="brq-btn brq-btn--link" type="button" id="d-link">Copiar link</button>
         <span class="actions__sep"></span>
         <a class="brq-btn brq-btn--link" id="d-history" href="#" target="_blank" rel="noopener" hidden>Histórico ↗</a>

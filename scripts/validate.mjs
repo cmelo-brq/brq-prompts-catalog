@@ -1,6 +1,7 @@
 // Valida data/prompts.json. Roda no CI antes de publicar e localmente com `npm run validate`.
 import { readFile } from 'node:fs/promises';
-import { validateCatalog } from '../assets/js/validate.js';
+import { access } from 'node:fs/promises';
+import { validateCatalog, validateMarket } from '../assets/js/validate.js';
 
 const file = new URL('../data/prompts.json', import.meta.url);
 let data;
@@ -12,6 +13,17 @@ try {
 }
 
 const { errors, warnings } = validateCatalog(data);
+
+const marketFile = new URL('../data/mercado.json', import.meta.url);
+if (await access(marketFile).then(() => true, () => false)) {
+  try {
+    const m = validateMarket(JSON.parse(await readFile(marketFile, 'utf8')), data);
+    errors.push(...m.errors);
+    warnings.push(...m.warnings);
+  } catch (e) {
+    errors.push(`data/mercado.json não é um JSON válido: ${e.message}`);
+  }
+}
 for (const w of warnings) console.warn(`! ${w}`);
 for (const e of errors) console.error(`✗ ${e}`);
 if (errors.length) {
